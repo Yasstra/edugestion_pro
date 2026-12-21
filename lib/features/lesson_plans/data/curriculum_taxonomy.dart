@@ -1,0 +1,55 @@
+abstract final class CurriculumTaxonomy {
+  static const fields = <String, Map<String, List<String>>>{
+    'Langues et communication': {
+      'Français': [
+        'Grammaire',
+        'Conjugaison',
+        'Copie',
+        'Dictée',
+        'Orthographe',
+        'Expression orale',
+        'Expression écrite',
+        'Écriture',
+        'Élocution',
+        'Rédaction',
+        'Vocabulaire',
+        'Lecture',
+        'Langage',
+      ],
+      'Anglais': ['Vocabulaire', 'Conjugaison', 'Grammaire'],
+      'Arabe': ['Vocabulaire', 'Conjugaison', 'Grammaire'],
+      'Langues nationales': ['Dioula', 'Fulfuldé', 'Mooré'],
+    },
+    'EPS, art, culture et production': {
+      'EPS': ['Activité physique éducative', 'Animation sportive'],
+      'Théâtre': [],
+      'Musique': [],
+      'Chant': [],
+      'Récitation': [],
+      'Conte': [],
+      'Danse': [],
+      'Dessin': [],
+      'Art culinaire': [],
+      'Arts et travaux manuels': [],
+    },
+    'Sciences humaines et sociales': {
+      'Géographie': [],
+      'Histoire': [],
+      'Éducation civique et morale': ['Éducation civique', 'Morale'],
+    },
+    'Mathématiques, sciences et technologie': {
+      'Mathématiques': [
+        'Calcul',
+        'Calcul rapide',
+        'Calcul mental',
+        'Arithmétique',
+        'Géométrie',
+        'Système métrique',
+        'Problème',
+      ],
+      'Sciences physiques': [],
+      'SVT': ['Exercices sensoriels', 'Exercices d’observation', 'Sciences'],
+      'TIC': [],
+    },
+  };
+}

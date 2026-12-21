@@ -1,0 +1,4 @@
+storePassword=CHANGER
+keyPassword=CHANGER
+keyAlias=upload
+storeFile=C:/chemin/vers/upload-keystore.jks

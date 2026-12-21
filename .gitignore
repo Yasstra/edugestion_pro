@@ -1,0 +1,22 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.vscode/*.local
+# Secrets et configuration locale
+config/dart_defines*.json
+!config/dart_defines.example.json
+.env
+.env.*
+android/local.properties
+android/key.properties
+android/.gradle/
+android/.kotlin/
+**/*.jks
+**/*.keystore
+supabase/.temp/
+supabase/.branches/
+*.zip
