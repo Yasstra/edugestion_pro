@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/utils/whatsapp_messaging.dart';
 import '../data/student.dart';
+import '../data/student_documents_service.dart';
 import '../data/students_repository.dart';
+import 'student_documents_page.dart';
 
 class StudentsPage extends StatefulWidget {
   const StudentsPage({super.key});
@@ -128,12 +130,33 @@ class _StudentsPageState extends State<StudentsPage> {
                       onSelected: (_) => setState(() => _filter = filter),
                     ),
                   );
-                }).toList(),
+                }                ).toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _genererDocumentsClasse('cartes'),
+                      icon: const Icon(Icons.badge),
+                      label: const Text('Cartes de la classe'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _genererDocumentsClasse('certificats'),
+                      icon: const Icon(Icons.description),
+                      label: const Text('Certificats de la classe'),
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 itemCount: filtered.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                 itemBuilder: (_, index) {
@@ -150,6 +173,7 @@ class _StudentsPageState extends State<StudentsPage> {
                             _handleStudentAction(context, student, action),
                         itemBuilder: (_) => const [
                           PopupMenuItem(value: 'edit', child: Text('Modifier')),
+                          PopupMenuItem(value: 'documents', child: Text('Documents (carte, certificat)')),
                           PopupMenuItem(value: 'whatsapp', child: Text('Informer le responsable par WhatsApp')),
                           PopupMenuItem(
                             value: 'delete',
@@ -182,6 +206,16 @@ class _StudentsPageState extends State<StudentsPage> {
         context: context,
         studentName: student.fullName,
         guardianPhone: student.guardianPhone,
+      );
+      return;
+    }
+    if (action == 'documents') {
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => StudentDocumentsPage(student: student),
+        ),
       );
       return;
     }
@@ -236,6 +270,38 @@ class _StudentsPageState extends State<StudentsPage> {
       if (mounted) {
         messenger.showSnackBar(
           SnackBar(content: Text('Suppression impossible : $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _genererDocumentsClasse(String type) async {
+    final eleves = await _studentsFuture;
+    if (!mounted) return;
+    final service = const StudentDocumentsService();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final pdf = type == 'cartes'
+          ? await service.genererCartes(
+              eleves: eleves,
+              nomEcole: '',
+              adresse: '',
+              tel: '',
+            )
+          : await service.genererCertificats(
+              eleves: eleves,
+              nomEcole: '',
+              ville: '',
+              directeur: '',
+            );
+      await service.imprimer(
+        document: pdf,
+        title: type == 'cartes' ? 'Cartes de la classe' : 'Certificats de la classe',
+      );
+    } catch (error) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text('Erreur : $error')),
         );
       }
     }

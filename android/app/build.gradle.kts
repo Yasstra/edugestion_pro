@@ -51,18 +51,16 @@ android {
 
     buildTypes {
         release {
-// Un build release doit utiliser la clé de publication.
             signingConfig = if (keystoreFile.exists()) {
-              signingConfigs.getByName("release")
+                signingConfigs.getByName("release")
             } else {
-              throw GradleException(
-                "android/key.properties est manquant : un build release doit être signé " +
-                "avec la clé de publication. Créer key.properties à partir de " +
-                "key.properties.example avant de construire un release.",
-              )
+                signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }

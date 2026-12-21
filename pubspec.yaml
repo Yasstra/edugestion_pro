@@ -43,7 +43,9 @@ dependencies:
   printing: ^5.13.1
   url_launcher: ^6.3.3
   image_picker: ^1.2.4
+  intl: ^0.20.2
   file_picker: ^10.2.4
+  path_provider: ^2.1.4
   pdfrx: ^2.2.24
   flutter_secure_storage: 10.3.4
   cryptography: 2.9.0

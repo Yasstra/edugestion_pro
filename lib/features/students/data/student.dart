@@ -17,6 +17,9 @@ class Student {
     this.guardianPhone = '',
     this.exitOn,
     this.exitDestination = '',
+    this.photoPath,
+    this.classe,
+    this.anneeScolaire,
   });
 
   factory Student.fromMap(Map<String, dynamic> map) {
@@ -36,6 +39,9 @@ class Student {
       guardianPhone: map['guardian_phone'] as String? ?? '',
       exitOn: DateTime.tryParse(map['exit_on'] as String? ?? ''),
       exitDestination: map['exit_destination'] as String? ?? '',
+      photoPath: map['photo_path'] as String?,
+      classe: map['classe'] as String?,
+      anneeScolaire: map['annee_scolaire'] as String?,
     );
   }
 
@@ -54,6 +60,13 @@ class Student {
   final String guardianPhone;
   final DateTime? exitOn;
   final String exitDestination;
+  final String? photoPath;
+  final String? classe;
+  final String? anneeScolaire;
+
+  String get matricule => registration;
+  String get nom => lastName;
+  String get prenom => firstName;
 
   String get fullName => '$lastName $firstName'.trim();
   String get genderLabel => gender == StudentGender.girl ? 'Fille' : 'Garçon';
@@ -74,5 +87,8 @@ class Student {
     'guardian_phone': guardianPhone,
     'exit_on': exitOn?.toIso8601String().substring(0, 10),
     'exit_destination': exitDestination,
+    'photo_path': photoPath,
+    'classe': classe,
+    'annee_scolaire': anneeScolaire,
   };
 }
