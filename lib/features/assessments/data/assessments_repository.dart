@@ -379,7 +379,7 @@ class AssessmentsRepository {
             if (score == null) continue;
             completed++;
             final maxScore = assessment.maxScore;
-            if (maxScore > 0) total += score / maxScore * 20;
+            if (maxScore > 0) total += score / maxScore * 10;
           }
           return StudentAverage(
             studentId: student.id,
@@ -431,7 +431,7 @@ class AssessmentsRepository {
         ? 0.0
         : lines.fold<double>(
                 0,
-                (sum, line) => sum + line.score / line.maxScore * 20,
+                (sum, line) => sum + line.score / line.maxScore * 10,
               ) /
               lines.length;
     return StudentReport(student: student, lines: lines, average: average);
@@ -479,10 +479,64 @@ class AssessmentsRepository {
           ? 0.0
           : lines.fold<double>(
                   0,
-                  (sum, line) => sum + line.score / line.maxScore * 20,
+                  (sum, line) => sum + line.score / line.maxScore * 10,
                 ) /
                 lines.length;
       return StudentReport(student: student, lines: lines, average: average);
     }).toList();
   }
+
+  /// Statistiques de classe pour une période donnée : rang, moyenne de classe,
+  /// meilleure et plus faible moyenne (toutes sur 10).
+  Future<ClassStatistics> fetchClassStatistics({String? period}) async {
+    final averages = await fetchAverages(period: period);
+    final withAverage = averages
+        .where((a) => a.completedAssessments > 0)
+        .toList()
+      ..sort((a, b) => b.average.compareTo(a.average));
+
+    final ranked = <String, int>{};
+    for (var i = 0; i < withAverage.length; i++) {
+      ranked[withAverage[i].studentId] = i + 1;
+    }
+
+    final averagesList = withAverage.map((a) => a.average).toList();
+    final classAverage = averagesList.isEmpty
+        ? 0.0
+        : averagesList.reduce((a, b) => a + b) / averagesList.length;
+    final bestAverage = averagesList.isEmpty ? 0.0 : averagesList.reduce((a, b) => a > b ? a : b);
+    final lowestAverage = averagesList.isEmpty ? 0.0 : averagesList.reduce((a, b) => a < b ? a : b);
+
+    return ClassStatistics(
+      classAverage: classAverage,
+      bestAverage: bestAverage,
+      lowestAverage: lowestAverage,
+      studentRanks: ranked,
+      totalStudents: averages.length,
+      rankedStudents: withAverage.length,
+    );
+  }
+}
+
+/// Statistiques agrégées de la classe pour une période.
+class ClassStatistics {
+  const ClassStatistics({
+    required this.classAverage,
+    required this.bestAverage,
+    required this.lowestAverage,
+    required this.studentRanks,
+    required this.totalStudents,
+    required this.rankedStudents,
+  });
+
+  final double classAverage;
+  final double bestAverage;
+  final double lowestAverage;
+  final Map<String, int> studentRanks;
+  final int totalStudents;
+  final int rankedStudents;
+
+  String get classAverageFormatted => classAverage.toStringAsFixed(1);
+  String get bestAverageFormatted => bestAverage.toStringAsFixed(1);
+  String get lowestAverageFormatted => lowestAverage.toStringAsFixed(1);
 }

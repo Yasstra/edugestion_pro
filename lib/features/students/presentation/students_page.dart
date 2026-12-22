@@ -7,6 +7,7 @@ import '../data/student.dart';
 import '../data/student_documents_service.dart';
 import '../data/students_repository.dart';
 import 'student_documents_page.dart';
+import '../../assessments/presentation/class_statistics_page.dart';
 
 class StudentsPage extends StatefulWidget {
   const StudentsPage({super.key});
@@ -151,6 +152,19 @@ class _StudentsPageState extends State<StudentsPage> {
                       onPressed: () => _genererDocumentsClasse('certificats'),
                       icon: const Icon(Icons.description),
                       label: const Text('Certificats de la classe'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ClassStatisticsPage(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.bar_chart),
+                      label: const Text('Statistiques'),
                     ),
                   ),
                 ],
