@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../students/data/student.dart';
 import '../../students/data/students_repository.dart';
+import '../../workspace/data/workspace_repository.dart';
 import '../data/assessments_repository.dart';
 import '../data/bulletin_service.dart';
 import '../data/grade_appreciation.dart';
@@ -64,6 +65,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
         gender: StudentGender.boy,
       ),
     );
+    final workspace = await WorkspaceRepository().fetchActiveWorkspace();
     setState(() => _busy = true);
     try {
       final report = await _repository.fetchStudentReport(
@@ -78,9 +80,11 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
         rank: rank,
         rankedStudents: _stats?.rankedStudents ?? 0,
         classAverage: _stats?.classAverage ?? 0,
-        nomEcole: '',
-        ville: '',
-        directeur: '',
+        nomEcole: workspace.schoolName,
+        ville: workspace.schoolCity ?? '',
+        directeur: workspace.schoolDirector ?? '',
+        adresse: workspace.schoolAddress,
+        tel: workspace.schoolPhone,
       );
       await _bulletinService.imprimer(
         document: pdf,
