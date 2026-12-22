@@ -41,7 +41,7 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
     });
     try {
       await const AuthRepository().finishEmailRecovery(_password.text);
-      await Supabase.instance.client.auth.signOut();
+      await const AuthRepository().signOut();
       if (mounted) context.go('/login');
     } catch (error) {
       if (mounted) {

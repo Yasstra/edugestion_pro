@@ -160,6 +160,20 @@ class LearningSearchRepository {
     return candidates.take(6).map((candidate) => candidate.document).toList();
   }
 
+  /// Masque les données personnelles probables (emails, numéros de téléphone)
+  /// avant envoi à l'IA, afin qu'aucune donnée élève n'atteigne le modèle.
+  static String redactPII(String text) {
+    final emailRegex = RegExp(
+      r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}',
+    );
+    final phoneRegex = RegExp(
+      r'(?:\+?226[\s\-]?)?[1-9][0-9]([\s\-]?[0-9]{2}){3}|\b0[1-9]([\s\-]?[0-9]{2}){4}\b',
+    );
+    return text
+        .replaceAll(emailRegex, '[REDACTED]')
+        .replaceAll(phoneRegex, '[REDACTED]');
+  }
+
   void _addCandidate(
     List<({Map<String, String> document, int score})> candidates,
     String title,
@@ -171,10 +185,10 @@ class LearningSearchRepository {
     if (score == 0) return;
     candidates.add((
       document: {
-        'title': title,
-        'content': content.length <= 4000
-            ? content
-            : content.substring(0, 4000),
+        'title': redactPII(title),
+        'content': redactPII(content).length <= 3000
+            ? redactPII(content)
+            : redactPII(content).substring(0, 3000),
       },
       score: score,
     ));

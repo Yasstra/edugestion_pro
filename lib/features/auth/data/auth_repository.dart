@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/offline/offline_store.dart';
+
 class AuthRepository {
   const AuthRepository();
 
@@ -79,5 +81,8 @@ class AuthRepository {
     return 'gestionclassepro://reset-password';
   }
 
-  Future<void> signOut() => _client.auth.signOut();
+  Future<void> signOut() async {
+    await OfflineStore.instance.wipe();
+    await _client.auth.signOut();
+  }
 }

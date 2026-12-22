@@ -95,9 +95,31 @@ class OfflineStore {
 
   String? _orphanedPendingWarning(Iterable<dynamic> pending) =>
       _orphanedPendingCount(pending) == 0
-      ? null
-      : 'Des saisies hors ligne anciennes ne sont pas associées à ce compte. '
-            'Elles ne seront pas synchronisées automatiquement.';
+          ? null
+          : 'Des saisies hors ligne anciennes ne sont pas associées à ce compte. '
+                'Elles ne seront pas synchronisées automatiquement.';
+
+  bool _isManagedKey(String key) {
+    if (key == _keyStorageName) return false; // clé de chiffrement partagée (conservée)
+    if (key == 'pending_operations') return true;
+    if (key.startsWith('gcp_user_')) return true;
+    return _isOfflineStoreKey(key);
+  }
+
+  /// Efface toutes les données hors-ligne (cache + file d'attente) pour isoler
+  /// les comptes sur un appareil partagé. À appeler avant chaque déconnexion.
+  Future<void> wipe() async {
+    await _withQueueLock(() async {
+      final prefs = await _prefs;
+      final keys = prefs.getKeys().toList();
+      for (final key in keys) {
+        if (_isManagedKey(key)) await prefs.remove(key);
+      }
+      _userId = null;
+      status.value = const OfflineSyncStatus();
+    });
+  }
+
 
   /// Encrypt legacy plaintext cache entries before the app begins using them.
   Future<void> initialize() async {

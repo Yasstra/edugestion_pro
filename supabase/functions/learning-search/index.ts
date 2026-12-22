@@ -1,14 +1,16 @@
-const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") ?? "*";
+const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") ?? "";
 const dailyLimit = Number(Deno.env.get("AI_DAILY_LIMIT") ?? "30");
 const geminiModel = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.1-flash-lite";
 const geminiRevision = Deno.env.get("GEMINI_API_REVISION") ?? "2026-05-20";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": allowedOrigin,
+const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+if (allowedOrigin) {
+  corsHeaders["Access-Control-Allow-Origin"] = allowedOrigin;
+}
 
 const supportedLanguages = new Set([
   "Français",
