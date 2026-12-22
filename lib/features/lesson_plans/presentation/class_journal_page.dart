@@ -6,8 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../attendance/data/attendance_repository.dart';
-import '../../settings/data/settings_repository.dart';
+import '../../attendance/data/attendance_repository.dart';import '../../settings/data/settings_repository.dart';
 import '../../workspace/data/active_workspace.dart';
 import '../../workspace/data/workspace_repository.dart';
 import '../data/lesson_plan.dart';
@@ -28,8 +27,8 @@ class ClassJournalData {
   final CurrentSettings settings;
   final List<Map<String, dynamic>> slots;
   final List<LessonPlan> plans;
-  final Map<String, AttendanceStatus> morningAttendance;
-  final Map<String, AttendanceStatus> eveningAttendance;
+  final Map<String, AttendanceEntry> morningAttendance;
+  final Map<String, AttendanceEntry> eveningAttendance;
 }
 
 class ClassJournalPage extends StatefulWidget {
@@ -76,8 +75,8 @@ class _ClassJournalPageState extends State<ClassJournalPage> {
       return day == date.weekday;
     }).toList();
 
-    Map<String, AttendanceStatus> morning = {};
-    Map<String, AttendanceStatus> evening = {};
+    Map<String, AttendanceEntry> morning = {};
+    Map<String, AttendanceEntry> evening = {};
 
     try {
       morning = await attendanceRepo.fetchAttendanceByNames(
@@ -268,17 +267,17 @@ class _ClassJournalPageState extends State<ClassJournalPage> {
 
   Widget _buildJournalContent(ClassJournalData data) {
     final morningPresent = data.morningAttendance.values
-        .where((s) => s == AttendanceStatus.present)
+        .where((s) => s.status == AttendanceStatus.present)
         .length;
     final morningAbsent = data.morningAttendance.values
-        .where((s) => s == AttendanceStatus.absent)
+        .where((s) => s.status == AttendanceStatus.absent)
         .length;
 
     final eveningPresent = data.eveningAttendance.values
-        .where((s) => s == AttendanceStatus.present)
+        .where((s) => s.status == AttendanceStatus.present)
         .length;
     final eveningAbsent = data.eveningAttendance.values
-        .where((s) => s == AttendanceStatus.absent)
+        .where((s) => s.status == AttendanceStatus.absent)
         .length;
 
     final homeworkList = dailyHomeworkForDate(data.plans, _date);
@@ -594,17 +593,17 @@ class _ClassJournalPageState extends State<ClassJournalPage> {
     final homeworkList = dailyHomeworkForDate(data.plans, _date);
 
     final morningPresent = data.morningAttendance.values
-        .where((s) => s == AttendanceStatus.present)
+        .where((s) => s.status == AttendanceStatus.present)
         .length;
     final morningAbsent = data.morningAttendance.values
-        .where((s) => s == AttendanceStatus.absent)
+        .where((s) => s.status == AttendanceStatus.absent)
         .length;
 
     final eveningPresent = data.eveningAttendance.values
-        .where((s) => s == AttendanceStatus.present)
+        .where((s) => s.status == AttendanceStatus.present)
         .length;
     final eveningAbsent = data.eveningAttendance.values
-        .where((s) => s == AttendanceStatus.absent)
+        .where((s) => s.status == AttendanceStatus.absent)
         .length;
 
     final rows = <pw.TableRow>[

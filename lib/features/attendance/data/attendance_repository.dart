@@ -8,6 +8,22 @@ import '../../workspace/data/workspace_repository.dart';
 
 enum AttendanceStatus { present, absent, late, excused }
 
+/// Un relevé d'appel : statut + justification optionnelle.
+class AttendanceEntry {
+  const AttendanceEntry({
+    required this.status,
+    this.justification,
+  });
+
+  final AttendanceStatus status;
+  final String? justification;
+
+  Map<String, dynamic> toMap() => {
+    'status': status.name,
+    'justification': justification,
+  };
+}
+
 enum AttendanceSession {
   morning('morning', 'Matin'),
   evening('evening', 'Soir'),
@@ -177,7 +193,8 @@ class AttendanceRepository {
     required String classId,
     required DateTime date,
     required AttendanceSession session,
-    required Map<String, AttendanceStatus> statuses,
+    required Map<String, AttendanceEntry> statuses,
+    Map<String, String?> justifications = const {},
   }) async {
     if (!SupabaseConfig.isConfigured) {
       throw StateError('Supabase n’est pas configuré.');
@@ -192,7 +209,8 @@ class AttendanceRepository {
             'student_id': entry.key,
             'attendance_date': _date(date),
             'attendance_session': session.databaseValue,
-            'status': entry.value.name,
+            'status': entry.value.status.name,
+            'justification': justifications[entry.key] ?? entry.value.justification,
             'recorded_by': userId,
           },
         )
@@ -239,6 +257,7 @@ class AttendanceRepository {
     required DateTime date,
     required AttendanceSession session,
     required Map<String, AttendanceStatus> statuses,
+    Map<String, String?> justifications = const {},
   }) async {
     if (!SupabaseConfig.isConfigured) {
       throw StateError('Supabase n’est pas configuré.');
@@ -253,20 +272,29 @@ class AttendanceRepository {
     final idsByName = <String, String>{
       for (final student in students) student.fullName: student.id,
     };
-    final rows = <String, AttendanceStatus>{
+    final justById = <String, String?>{};
+    for (final entry in justifications.entries) {
+      final id = idsByName[entry.key];
+      if (id != null) justById[id] = entry.value;
+    }
+    final rows = <String, AttendanceEntry>{
       for (final entry in statuses.entries)
         if (idsByName.containsKey(entry.key))
-          idsByName[entry.key]!: entry.value,
+          idsByName[entry.key]!: AttendanceEntry(
+            status: entry.value,
+            justification: justById[idsByName[entry.key]],
+          ),
     };
     return saveAttendance(
       classId: classId,
       date: date,
       session: session,
       statuses: rows,
+      justifications: justById,
     );
   }
 
-  Future<Map<String, AttendanceStatus>> fetchAttendanceByNames({
+  Future<Map<String, AttendanceEntry>> fetchAttendanceByNames({
     required DateTime date,
     required AttendanceSession session,
   }) async {
@@ -277,17 +305,23 @@ class AttendanceRepository {
       classId: classId,
     );
     if (students.isEmpty) return {};
-    Map<String, AttendanceStatus> statusByStudentId;
+    Map<String, AttendanceEntry> statusByStudentId;
     try {
       final attendance = await client
           .from('attendance')
-          .select('student_id, status, attendance_session')
+          .select(
+            'student_id, status, attendance_session, justification',
+          )
           .eq('attendance_date', _date(date))
           .eq('attendance_session', session.databaseValue)
           .inFilter('student_id', [for (final student in students) student.id]);
       statusByStudentId = {
         for (final row in attendance)
-          row['student_id'] as String: _statusFromName(row['status'] as String),
+          row['student_id'] as String:
+              AttendanceEntry(
+                status: _statusFromName(row['status'] as String),
+                justification: row['justification'] as String?,
+              ),
       };
       final studentIds = students.map((student) => student.id).toSet();
       for (final operation in await OfflineStore.instance.pendingOperations(
@@ -299,8 +333,9 @@ class AttendanceRepository {
             (row['attendance_session'] as String? ?? 'day') ==
                 session.databaseValue &&
             studentIds.contains(row['student_id'])) {
-          statusByStudentId[row['student_id'] as String] = _statusFromName(
-            row['status'] as String,
+          statusByStudentId[row['student_id'] as String] = AttendanceEntry(
+            status: _statusFromName(row['status'] as String),
+            justification: row['justification'] as String?,
           );
         }
       }
@@ -313,13 +348,17 @@ class AttendanceRepository {
       );
       statusByStudentId = {
         for (final entry in (cached as Map<String, dynamic>? ?? {}).entries)
-          entry.key: _statusFromName(entry.value as String),
+          entry.key: AttendanceEntry(
+            status: _statusFromName(entry.value['status'] as String),
+            justification: entry.value['justification'] as String?,
+          ),
       };
     }
     return {
       for (final student in students)
         student.fullName:
-            statusByStudentId[student.id] ?? AttendanceStatus.present,
+            statusByStudentId[student.id] ??
+            const AttendanceEntry(status: AttendanceStatus.present),
     };
   }
 
@@ -335,19 +374,17 @@ class AttendanceRepository {
     String classId,
     DateTime date,
     AttendanceSession session,
-    Map<String, AttendanceStatus> statuses,
-  ) => _cacheAttendanceIds(classId, date, session, {
-    for (final entry in statuses.entries) entry.key: entry.value,
-  });
+    Map<String, AttendanceEntry> statuses,
+  ) => _cacheAttendanceIds(classId, date, session, statuses);
 
   Future<void> _cacheAttendanceIds(
     String classId,
     DateTime date,
     AttendanceSession session,
-    Map<String, AttendanceStatus> statuses,
+    Map<String, AttendanceEntry> statuses,
   ) => OfflineStore.instance.writeJson(
     _attendanceCacheKey(classId, date, session),
-    {for (final entry in statuses.entries) entry.key: entry.value.name},
+    {for (final entry in statuses.entries) entry.key: entry.value.toMap()},
   );
 
   Future<MonthlyAttendanceReport> fetchMonthlySummary({

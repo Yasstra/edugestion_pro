@@ -17,10 +17,11 @@ class AttendancePage extends StatefulWidget {
 
 class _AttendancePageState extends State<AttendancePage> {
   final _repository = const AttendanceRepository();
-  late Future<Map<String, AttendanceStatus>> _attendanceFuture;
-  Map<String, AttendanceStatus> _status = {};
+  late Future<Map<String, AttendanceEntry>> _attendanceFuture;
+  Map<String, AttendanceEntry> _status = {};
   late AttendanceSession _session = widget.initialSession;
   bool _saving = false;
+  final Map<String, TextEditingController> _justificationControllers = {};
 
   @override
   void initState() {
@@ -28,6 +29,21 @@ class _AttendancePageState extends State<AttendancePage> {
     _attendanceFuture = _repository.fetchAttendanceByNames(
       date: DateTime.now(),
       session: _session,
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _justificationControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _ensureJustificationController(String name, String? justification) {
+    if (_justificationControllers.containsKey(name)) return;
+    _justificationControllers[name] = TextEditingController(
+      text: justification ?? '',
     );
   }
 
@@ -45,7 +61,7 @@ class _AttendancePageState extends State<AttendancePage> {
             ),
         ],
       ),
-      body: FutureBuilder<Map<String, AttendanceStatus>>(
+      body: FutureBuilder<Map<String, AttendanceEntry>>(
         future: _attendanceFuture,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -76,13 +92,13 @@ class _AttendancePageState extends State<AttendancePage> {
 
   Widget _buildAttendance(BuildContext context) {
     final present = _status.values
-        .where((value) => value == AttendanceStatus.present)
+        .where((value) => value.status == AttendanceStatus.present)
         .length;
     final absent = _status.values
-        .where((value) => value == AttendanceStatus.absent)
+        .where((value) => value.status == AttendanceStatus.absent)
         .length;
     final late = _status.values
-        .where((value) => value == AttendanceStatus.late)
+        .where((value) => value.status == AttendanceStatus.late)
         .length;
 
     return Column(
@@ -156,63 +172,102 @@ class _AttendancePageState extends State<AttendancePage> {
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _status.length,
-            itemBuilder: (_, index) {
-              final name = _status.keys.elementAt(index);
-              final status = _status[name]!;
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  onTap: () {
-                    setState(() {
-                      _status[name] = status == AttendanceStatus.present
-                          ? AttendanceStatus.absent
-                          : AttendanceStatus.present;
-                    });
-                  },
-                  leading: Icon(
-                    status == AttendanceStatus.present
-                        ? Icons.check_circle_outline
-                        : status == AttendanceStatus.absent
-                        ? Icons.cancel_outlined
-                        : Icons.schedule,
-                    color: _colorFor(status),
-                  ),
-                  title: Text(name),
-                  subtitle: Text(
-                    'Toucher pour basculer Présent / Absent',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                  trailing: DropdownButton<AttendanceStatus>(
-                    value: status,
-                    underline: const SizedBox.shrink(),
-                    onChanged: (value) {
-                      if (value != null) setState(() => _status[name] = value);
-                    },
-                    items: const [
-                      DropdownMenuItem(
-                        value: AttendanceStatus.present,
-                        child: Text('Présent'),
+              itemBuilder: (_, index) {
+                final name = _status.keys.elementAt(index);
+                final entry = _status[name]!;
+                final status = entry.status;
+                _ensureJustificationController(name, entry.justification);
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        onTap: () {
+                          setState(() {
+                            _status[name] = AttendanceEntry(
+                              status: status == AttendanceStatus.present
+                                  ? AttendanceStatus.absent
+                                  : AttendanceStatus.present,
+                              justification: entry.justification,
+                            );
+                          });
+                        },
+                        leading: Icon(
+                          status == AttendanceStatus.present
+                              ? Icons.check_circle_outline
+                              : status == AttendanceStatus.absent
+                                  ? Icons.cancel_outlined
+                                  : Icons.schedule,
+                          color: _colorFor(status),
+                        ),
+                        title: Text(name),
+                        subtitle: Text(
+                          'Toucher pour basculer Présent / Absent',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                        ),
+                        trailing: DropdownButton<AttendanceStatus>(
+                          value: status,
+                          underline: const SizedBox.shrink(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() {
+                                _status[name] = AttendanceEntry(
+                                  status: value,
+                                  justification: entry.justification,
+                                );
+                              });
+                            }
+                          },
+                          items: const [
+                            DropdownMenuItem(
+                              value: AttendanceStatus.present,
+                              child: Text('Présent'),
+                            ),
+                            DropdownMenuItem(
+                              value: AttendanceStatus.absent,
+                              child: Text('Absent'),
+                            ),
+                            DropdownMenuItem(
+                              value: AttendanceStatus.late,
+                              child: Text('Retard'),
+                            ),
+                            DropdownMenuItem(
+                              value: AttendanceStatus.excused,
+                              child: Text('Excusé(e)'),
+                            ),
+                          ],
+                        ),
                       ),
-                      DropdownMenuItem(
-                        value: AttendanceStatus.absent,
-                        child: Text('Absent'),
-                      ),
-                      DropdownMenuItem(
-                        value: AttendanceStatus.late,
-                        child: Text('Retard'),
-                      ),
-                      DropdownMenuItem(
-                        value: AttendanceStatus.excused,
-                        child: Text('Excusé(e)'),
-                      ),
+                      if (status != AttendanceStatus.present)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: TextField(
+                            controller: _justificationControllers[name],
+                            decoration: const InputDecoration(
+                              labelText: 'Justification',
+                              hintText: 'Motif de l’absence ou du retard',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                            onChanged: (value) {
+                              setState(() {
+                                _status[name] = AttendanceEntry(
+                                  status: status,
+                                  justification: value.isEmpty
+                                      ? null
+                                      : value.trim(),
+                                );
+                              });
+                            },
+                          ),
+                        ),
                     ],
                   ),
-                ),
-              );
-            },
+                );
+              },
           ),
         ),
         Padding(
@@ -235,7 +290,10 @@ class _AttendancePageState extends State<AttendancePage> {
   void _markAllPresent() {
     setState(() {
       for (final name in _status.keys) {
-        _status[name] = AttendanceStatus.present;
+        _status[name] = const AttendanceEntry(
+          status: AttendanceStatus.present,
+          justification: null,
+        );
       }
     });
     ScaffoldMessenger.of(context).showSnackBar(
@@ -261,10 +319,19 @@ class _AttendancePageState extends State<AttendancePage> {
     }
     setState(() => _saving = true);
     try {
+      final justifications = <String, String?>{};
+      for (final entry in _status.entries) {
+        final controller = _justificationControllers[entry.key];
+        justifications[entry.key] =
+            controller != null && controller.text.trim().isNotEmpty
+                ? controller.text.trim()
+                : null;
+      }
       final synced = await _repository.saveAttendanceByNames(
         date: DateTime.now(),
         session: _session,
-        statuses: _status,
+        statuses: _status.map((key, value) => MapEntry(key, value.status)),
+        justifications: justifications,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
