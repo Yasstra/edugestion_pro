@@ -10,7 +10,7 @@ class StudentsRepository {
       'id, first_name, last_name, registration, gender, birth_date, '
       'birth_place, admission_class, identity_reference, enrolled_on, '
       'guardian_name, guardian_relationship, guardian_phone, exit_on, '
-      'exit_destination';
+      'exit_destination, photo_path';
 
   final SupabaseClient _client;
 
@@ -107,6 +107,7 @@ class StudentsRepository {
     String guardianName = '',
     String guardianRelationship = '',
     String guardianPhone = '',
+    String? photoPath,
   }) async {
     if (!SupabaseConfig.isConfigured) {
       throw StateError('Supabase n’est pas configuré.');
@@ -130,6 +131,7 @@ class StudentsRepository {
         guardianRelationship: guardianRelationship,
         guardianPhone: guardianPhone,
       ),
+      'photo_path': photoPath,
     };
     var synced = true;
     try {
@@ -181,6 +183,7 @@ class StudentsRepository {
     String guardianPhone = '',
     DateTime? exitOn,
     String exitDestination = '',
+    String? photoPath,
   }) async {
     final payload = {
       'id': id,
@@ -200,6 +203,7 @@ class StudentsRepository {
         exitOn: exitOn,
         exitDestination: exitDestination,
       ),
+      'photo_path': photoPath,
     };
     var synced = true;
     try {

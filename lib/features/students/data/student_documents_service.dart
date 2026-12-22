@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'dart:typed_data';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -106,7 +106,7 @@ class StudentDocumentsService {
     return document.save();
   }
 
-  /// Génère un certificat de scolarité A4 par élève.
+  /// Génère un certificat de scolarité A4 portrait par élève.
   Future<Uint8List> genererCertificats({
     required List<Student> eleves,
     required String nomEcole,

@@ -88,7 +88,5 @@ class Student {
     'exit_on': exitOn?.toIso8601String().substring(0, 10),
     'exit_destination': exitDestination,
     'photo_path': photoPath,
-    'classe': classe,
-    'annee_scolaire': anneeScolaire,
   };
 }
