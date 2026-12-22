@@ -24,6 +24,8 @@ class _StudentDocumentsPageState extends State<StudentDocumentsPage> {
   String _ecole = 'Mon école';
   String _ville = '';
   String _directeur = '';
+  String _adresse = '';
+  String _telephone = '';
 
   @override
   void initState() {
@@ -38,8 +40,10 @@ class _StudentDocumentsPageState extends State<StudentDocumentsPage> {
       if (!mounted) return;
       setState(() {
         _ecole = ws.schoolName;
-        _ville = ws.className;
-        _directeur = ws.teacherName;
+        _ville = ws.schoolCity ?? '';
+        _directeur = ws.schoolDirector ?? '';
+        _adresse = ws.schoolAddress ?? '';
+        _telephone = ws.schoolPhone ?? '';
       });
     } catch (_) {
       // valeurs par défaut conservées
@@ -117,8 +121,8 @@ class _StudentDocumentsPageState extends State<StudentDocumentsPage> {
                           generer: () => _service.genererCartes(
                             eleves: [widget.student],
                             nomEcole: _ecole,
-                            adresse: '',
-                            tel: '',
+                            adresse: _adresse,
+                            tel: _telephone,
                           ),
                           title: 'Carte scolaire - ${widget.student.fullName}',
                         ),
@@ -133,8 +137,8 @@ class _StudentDocumentsPageState extends State<StudentDocumentsPage> {
                           generer: () => _service.genererCartes(
                             eleves: [widget.student],
                             nomEcole: _ecole,
-                            adresse: '',
-                            tel: '',
+                            adresse: _adresse,
+                            tel: _telephone,
                           ),
                           title: 'Carte scolaire - ${widget.student.fullName}',
                         ),

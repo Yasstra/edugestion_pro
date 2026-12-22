@@ -14,6 +14,7 @@ import '../../materials/presentation/class_materials_page.dart';
 import '../../communications/presentation/supervisor_whatsapp_page.dart';
 import '../../school/data/school_admin_repository.dart';
 import '../../school/presentation/school_space_page.dart';
+import '../../workspace/presentation/school_settings_page.dart';
 
 class MorePage extends StatefulWidget {
   const MorePage({super.key});
@@ -46,6 +47,13 @@ class _MorePageState extends State<MorePage> {
                   'Mon école',
                   'Enseignants, classes, validation, registres de direction',
                   const SchoolSpacePage(),
+                ),
+                _item(
+                  context,
+                  Icons.settings_outlined,
+                  'Paramètres de l’école',
+                  'Nom, adresse, téléphone, ville, directeur',
+                  const SchoolSettingsPage(),
                 ),
                 const SizedBox(height: 12),
               ],

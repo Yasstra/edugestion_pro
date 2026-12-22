@@ -78,6 +78,7 @@ class _SchoolRegistersPageState extends State<SchoolRegistersPage> {
         classId: '',
         className: '',
         level: '',
+        schoolId: schoolId,
         schoolName: school?['name'] as String? ?? '',
         yearLabel: year?['label'] as String? ?? '',
         teacherName: '',

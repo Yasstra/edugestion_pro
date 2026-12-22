@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/utils/whatsapp_messaging.dart';
+import '../../workspace/data/workspace_repository.dart';
 import '../data/student.dart';
 import '../data/student_documents_service.dart';
 import '../data/students_repository.dart';
@@ -280,19 +281,34 @@ class _StudentsPageState extends State<StudentsPage> {
     if (!mounted) return;
     final service = const StudentDocumentsService();
     final messenger = ScaffoldMessenger.of(context);
+    String ecole = '';
+    String adresse = '';
+    String telephone = '';
+    String ville = '';
+    String directeur = '';
+    try {
+      final ws = await WorkspaceRepository().fetchActiveWorkspace();
+      ecole = ws.schoolName;
+      adresse = ws.schoolAddress ?? '';
+      telephone = ws.schoolPhone ?? '';
+      ville = ws.schoolCity ?? '';
+      directeur = ws.schoolDirector ?? '';
+    } catch (_) {
+      // valeurs vides par défaut
+    }
     try {
       final pdf = type == 'cartes'
           ? await service.genererCartes(
               eleves: eleves,
-              nomEcole: '',
-              adresse: '',
-              tel: '',
+              nomEcole: ecole,
+              adresse: adresse,
+              tel: telephone,
             )
           : await service.genererCertificats(
               eleves: eleves,
-              nomEcole: '',
-              ville: '',
-              directeur: '',
+              nomEcole: ecole,
+              ville: ville,
+              directeur: directeur,
             );
       await service.imprimer(
         document: pdf,

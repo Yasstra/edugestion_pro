@@ -25,6 +25,7 @@ void main() {
       classId: 'class-1',
       className: '6ème A',
       level: '6ème',
+      schoolId: 'school-1',
       schoolName: 'École Primaire',
       yearLabel: '2026-2027',
       teacherName: 'Jean Dupont',

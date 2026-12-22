@@ -43,7 +43,7 @@ class WorkspaceRepository {
       final rows = await _client
           .from('classes')
           .select(
-            'id, name, level, school_year_id, schools(name), school_years(label), '
+            'id, name, level, school_year_id, schools(id, name, address, phone, city, director_name), school_years(label), '
             'profiles(first_name, last_name)',
           )
           .eq('teacher_id', userId)
@@ -95,7 +95,12 @@ class WorkspaceRepository {
       classId: row['id'] as String,
       className: row['name'] as String? ?? '',
       level: row['level'] as String? ?? '',
+      schoolId: school?['id'] as String? ?? '',
       schoolName: school?['name'] as String? ?? '',
+      schoolAddress: school?['address'] as String?,
+      schoolPhone: school?['phone'] as String?,
+      schoolCity: school?['city'] as String?,
+      schoolDirector: school?['director_name'] as String?,
       yearLabel: year?['label'] as String? ?? '',
       teacherName:
           '${profile?['first_name'] ?? ''} ${profile?['last_name'] ?? ''}'
