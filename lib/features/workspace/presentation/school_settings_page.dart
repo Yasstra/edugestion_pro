@@ -18,6 +18,9 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage> {
   final _phoneController = TextEditingController();
   final _cityController = TextEditingController();
   final _directorController = TextEditingController();
+  final _dreppnfController = TextEditingController();
+  final _dpeppnfController = TextEditingController();
+  final _cebController = TextEditingController();
   bool _busy = false;
   String? _schoolId;
 
@@ -33,6 +36,9 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage> {
     _phoneController.dispose();
     _cityController.dispose();
     _directorController.dispose();
+    _dreppnfController.dispose();
+    _dpeppnfController.dispose();
+    _cebController.dispose();
     super.dispose();
   }
 
@@ -47,6 +53,9 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage> {
         _phoneController.text = ws.schoolPhone ?? '';
         _cityController.text = ws.schoolCity ?? '';
         _directorController.text = ws.schoolDirector ?? '';
+        _dreppnfController.text = ws.schoolDreppnf ?? '';
+        _dpeppnfController.text = ws.schoolDpeppnf ?? '';
+        _cebController.text = ws.schoolCeb ?? '';
       });
     } catch (_) {
       // valeurs vides par défaut
@@ -72,6 +81,15 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage> {
         directorName: _directorController.text.trim().isEmpty
             ? null
             : _directorController.text.trim(),
+        dreppnf: _dreppnfController.text.trim().isEmpty
+            ? null
+            : _dreppnfController.text.trim(),
+        dpeppnf: _dpeppnfController.text.trim().isEmpty
+            ? null
+            : _dpeppnfController.text.trim(),
+        ceb: _cebController.text.trim().isEmpty
+            ? null
+            : _cebController.text.trim(),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -150,6 +168,39 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage> {
                       controller: _directorController,
                       decoration: const InputDecoration(
                         hintText: 'Nom et prénoms du directeur',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('DREPPNF',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    TextFormField(
+                      controller: _dreppnfController,
+                      decoration: const InputDecoration(
+                        hintText: 'Direction Régionale',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('DPEPPNF',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    TextFormField(
+                      controller: _dpeppnfController,
+                      decoration: const InputDecoration(
+                        hintText: 'Direction Provinciale',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('CEB',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    TextFormField(
+                      controller: _cebController,
+                      decoration: const InputDecoration(
+                        hintText: 'Circonscription d\'Éducation de Base',
                         border: OutlineInputBorder(),
                       ),
                     ),

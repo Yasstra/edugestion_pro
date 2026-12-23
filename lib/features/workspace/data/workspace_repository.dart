@@ -101,6 +101,9 @@ class WorkspaceRepository {
       schoolPhone: school?['phone'] as String?,
       schoolCity: school?['city'] as String?,
       schoolDirector: school?['director_name'] as String?,
+      schoolDreppnf: school?['dreppnf'] as String?,
+      schoolDpeppnf: school?['dpeppnf'] as String?,
+      schoolCeb: school?['ceb'] as String?,
       yearLabel: year?['label'] as String? ?? '',
       teacherName:
           '${profile?['first_name'] ?? ''} ${profile?['last_name'] ?? ''}'

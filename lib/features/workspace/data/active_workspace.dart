@@ -9,6 +9,9 @@ class ActiveWorkspace {
     this.schoolPhone,
     this.schoolCity,
     this.schoolDirector,
+    this.schoolDreppnf,
+    this.schoolDpeppnf,
+    this.schoolCeb,
     required this.yearLabel,
     required this.teacherName,
     this.schoolYearId,
@@ -23,6 +26,9 @@ class ActiveWorkspace {
   final String? schoolPhone;
   final String? schoolCity;
   final String? schoolDirector;
+  final String? schoolDreppnf;
+  final String? schoolDpeppnf;
+  final String? schoolCeb;
   final String yearLabel;
   final String teacherName;
   final String? schoolYearId;
@@ -37,6 +43,9 @@ class ActiveWorkspace {
     'school_phone': schoolPhone,
     'school_city': schoolCity,
     'school_director': schoolDirector,
+    'school_dreppnf': schoolDreppnf,
+    'school_dpeppnf': schoolDpeppnf,
+    'school_ceb': schoolCeb,
     'year_label': yearLabel,
     'teacher_name': teacherName,
     'school_year_id': schoolYearId,
@@ -52,6 +61,9 @@ class ActiveWorkspace {
     schoolPhone: map['school_phone'] as String?,
     schoolCity: map['school_city'] as String?,
     schoolDirector: map['school_director'] as String?,
+    schoolDreppnf: map['school_dreppnf'] as String?,
+    schoolDpeppnf: map['school_dpeppnf'] as String?,
+    schoolCeb: map['school_ceb'] as String?,
     yearLabel: map['year_label'] as String? ?? '',
     teacherName: map['teacher_name'] as String? ?? '',
     schoolYearId: map['school_year_id'] as String?,

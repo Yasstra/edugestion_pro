@@ -36,9 +36,9 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
             }
         } else {
-            throw GradleException(
+            throw RuntimeException(
                 "android/key.properties introuvable : une signature de release "
-                    "explicite est requise. Générez le keystore et le fichier key.properties.",
+                    + "explicite est requise. Generez le keystore et le fichier key.properties.",
             )
         }
     }
