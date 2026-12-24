@@ -11,6 +11,7 @@ import '../../features/students/presentation/students_page.dart';
 import '../../features/attendance/presentation/attendance_page.dart';
 import '../../features/lesson_plans/presentation/lesson_plans_page.dart';
 import '../../features/assessments/presentation/assessments_page.dart';
+import '../../features/assessments/presentation/import_resultats_page.dart';
 import '../../features/library/presentation/library_page.dart';
 import '../../features/more/presentation/more_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
@@ -26,6 +27,7 @@ const String kAssessmentsPath = '/assessments';
 const String kLibraryPath = '/library';
 const String kMorePath = '/more';
 const String kSettingsPath = '/settings';
+const String kImportResultatsPath = '/import-resultats';
 
 final GoRouter appRouter = GoRouter(
   observers: [],
@@ -98,6 +100,10 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: kSettingsPath,
           builder: (context, state) => const SettingsPage(),
+        ),
+        GoRoute(
+          path: kImportResultatsPath,
+          builder: (context, state) => const ImportResultatsPage(),
         ),
       ],
     ),

@@ -5,6 +5,7 @@ import '../../attendance/data/attendance_repository.dart';
 import '../../attendance/presentation/monthly_attendance_page.dart';
 import '../../settings/presentation/settings_page.dart';
 import '../../assessments/presentation/assessments_page.dart';
+import '../../assessments/presentation/import_resultats_page.dart';
 import '../../library/presentation/library_page.dart';
 import '../../learning_assistant/presentation/learning_assistant_page.dart';
 import '../../lesson_plans/presentation/planning_page.dart';
@@ -141,6 +142,13 @@ class _MorePageState extends State<MorePage> {
           'Registres et archives',
           'Suivre les documents de classe et de direction',
           const SchoolRegistersPage(),
+        ),
+        _item(
+          context,
+          Icons.upload_file_outlined,
+          'Importer résultats (Excel/CSV)',
+          'Importer les notes depuis un fichier Excel ou CSV',
+          const ImportResultatsPage(),
         ),
         _item(
           context,
