@@ -149,12 +149,15 @@ class SchoolPdfService {
               ],
             ),
           ),
-          pw.Padding(
-            padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: pw.Text(
-              'DREPPNF: ${d.dreppnf} | DPEPPNF: ${d.dpeppnf} | CEB: ${d.ceb}',
-              style: const pw.TextStyle(fontSize: 4.8, color: PdfColors.grey800),
-              maxLines: 1,
+          pw.Center(
+            child: pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: pw.Text(
+                'DREPPNF: ${d.dreppnf} | DPEPPNF: ${d.dpeppnf} | CEB: ${d.ceb}',
+                style: const pw.TextStyle(fontSize: 4.8, color: PdfColors.grey800),
+                maxLines: 1,
+                textAlign: pw.TextAlign.center,
+              ),
             ),
           ),
           pw.Center(

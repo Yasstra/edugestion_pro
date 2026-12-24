@@ -185,8 +185,8 @@ class BulletinPdfService {
                       pw.TableRow(
                         children: [
                           _cell('  ${ligne.discipline}'),
-                          _cell('/ ${ligne.bareme.toInt()}', align: pw.TextAlign.center),
-                          _cell(_fmt1(ligne.note), align: pw.TextAlign.center),
+                          _cell('/ 10', align: pw.TextAlign.center),
+                          _cell(_fmt1(ligne.note / ligne.bareme * 10), align: pw.TextAlign.center),
                           _cell(ligne.appreciation),
                         ],
                       ),
@@ -195,8 +195,8 @@ class BulletinPdfService {
                     decoration: const pw.BoxDecoration(color: PdfColors.grey200),
                     children: [
                       _cell('TOTAL DES POINTS :', bold: true, align: pw.TextAlign.right),
-                      _cell('/ ${data.totalBareme.toInt()}', bold: true, align: pw.TextAlign.center),
-                      _cell(_fmt1(data.totalPoints), bold: true, align: pw.TextAlign.center),
+                      _cell('/ ${data.domaines.fold(0, (s, d) => s + d.lignes.length * 10)}', bold: true, align: pw.TextAlign.center),
+                      _cell(_fmt1(data.totalPoints / data.totalBareme * data.domaines.fold(0, (s, d) => s + d.lignes.length * 10)), bold: true, align: pw.TextAlign.center),
                       _cell(''),
                     ],
                   ),
