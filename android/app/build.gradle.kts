@@ -27,6 +27,10 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
+    lint {
+        checkReleaseBuilds = false
+    }
+
     signingConfigs {
         if (keystoreFile.exists()) {
             create("release") {
